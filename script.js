@@ -1,6 +1,6 @@
 /* ==========================================================
    A&A Select Importados | Lógica do site
-   Os produtos vêm do Supabase e são gerenciados em /admin.html
+   Os produtos vêm do Supabase e são gerenciados pelo painel
    ========================================================== */
 
 const PAGE_SIZE = 12;
