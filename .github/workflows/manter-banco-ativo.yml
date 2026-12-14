@@ -1,0 +1,30 @@
+# Consulta o banco uma vez por dia para o Supabase (plano gratuito) não pausar o projeto por inatividade.
+# O GitHub desliga tarefas agendadas depois de 60 dias sem nenhuma alteração no repositório.
+# Se isso acontecer, reative na aba Actions > Manter banco ativo > Enable workflow.
+name: Manter banco ativo
+
+on:
+  schedule:
+    - cron: "17 11 * * *" # todo dia às 08:17 (horário de Brasília)
+  workflow_dispatch: # permite rodar na mão pela aba Actions
+
+permissions:
+  contents: read
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Consultar o banco
+        run: |
+          # Endereço e chave pública vêm do config.js, o mesmo que o site usa
+          url=$(grep -o 'SUPABASE_URL: "[^"]*"' config.js | cut -d'"' -f2)
+          key=$(grep -o 'SUPABASE_ANON_KEY: "[^"]*"' config.js | cut -d'"' -f2)
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 5 --retry-delay 30 --retry-all-errors --max-time 60 \
+            --header "apikey: $key" --header "Authorization: Bearer $key" \
+            "$url/rest/v1/products?select=id&limit=1"
+          echo "Banco respondeu."
